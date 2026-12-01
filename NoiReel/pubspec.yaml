@@ -39,6 +39,9 @@ dependencies:
   shared_preferences: ^2.5.6
   image_picker: ^1.2.4
   speech_to_text: ^7.5.0
+  tflite_flutter: ^0.12.1
+  image: ^4.13.1
+  google_mlkit_face_detection: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +66,10 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/models/selfie_mood.tflite
+    - assets/models/poster_mood.tflite
+    - assets/models/selfie_mood_labels.txt
+    - assets/models/poster_mood_labels.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:
