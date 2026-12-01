@@ -1,0 +1,6 @@
+Hopeful
+Gloomy
+Happy
+Melancholy
+Calm
+Excited
