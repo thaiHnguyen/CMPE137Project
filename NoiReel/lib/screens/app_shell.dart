@@ -26,9 +26,9 @@ class AppShell extends StatefulWidget {
     required this.auth,
   });
 
-  final ApiClient api;           // Connection to the server
-  final ThemeController themes;  // The app's current theme
-  final AuthController auth;     // Who is logged in
+  final ApiClient api; // Connection to the server
+  final ThemeController themes; // The app's current theme
+  final AuthController auth; // Who is logged in
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -36,6 +36,11 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _current = 0; // Index into navTabs
+
+  // Tabs opened so far. A tab is built (and loads its data) the first
+  // time it's opened, not at launch, so the app starts with only Home's
+  // requests and posters instead of every tab's at once
+  final _opened = <int>{0};
 
   // One page history per tab
   final _navigators = List.generate(
@@ -63,7 +68,10 @@ class _AppShellState extends State<AppShell> {
       // Tapping the open tab again goes back to its first page
       _navigators[index].currentState?.popUntil((route) => route.isFirst);
     } else {
-      setState(() => _current = index);
+      setState(() {
+        _current = index;
+        _opened.add(index);
+      });
     }
     if (index == 0) _homeTapped.value++;
   }
@@ -85,10 +93,10 @@ class _AppShellState extends State<AppShell> {
   Widget _rootPage(int index) {
     return switch (index) {
       0 => HomeScreen(
-          api: widget.api,
-          themes: widget.themes,
-          reshuffle: _homeTapped,
-        ),
+        api: widget.api,
+        themes: widget.themes,
+        reshuffle: _homeTapped,
+      ),
       1 => SearchScreen(api: widget.api),
       2 => MoodScreen(api: widget.api),
       3 => PickScreen(api: widget.api),
@@ -112,15 +120,18 @@ class _AppShellState extends State<AppShell> {
               index: _current,
               children: [
                 for (var i = 0; i < navTabs.length; i++)
-                  _TabEntrance(
-                    active: i == _current,
-                    child: Navigator(
-                      key: _navigators[i],
-                      onGenerateRoute: (_) => MaterialPageRoute<void>(
-                        builder: (_) => _rootPage(i),
+                  if (!_opened.contains(i))
+                    const SizedBox.shrink()
+                  else
+                    _TabEntrance(
+                      active: i == _current,
+                      child: Navigator(
+                        key: _navigators[i],
+                        onGenerateRoute: (_) => MaterialPageRoute<void>(
+                          builder: (_) => _rootPage(i),
+                        ),
                       ),
                     ),
-                  ),
               ],
             ),
           ),

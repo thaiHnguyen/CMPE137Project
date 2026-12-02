@@ -40,14 +40,14 @@ class _MoodScreenState extends State<MoodScreen> {
   // Loads and runs the two TensorFlow Lite models.
   MoodImageClassifier? _imageClassifier;
 
-  // Stores the image-model loading error, if one occurs.
-  String? _imageClassifierError;
+  // The models loading, so two taps don't load them twice.
+  Future<MoodImageClassifier>? _imageClassifierLoading;
 
   // Prevents repeated image selections during classification.
   bool _classifyingImage = false;
 
-  // Tracks speech-recognition availability.
-  bool _speechReady = false;
+  // Speech availability: null until the first mic tap.
+  bool? _speechReady;
 
   // Tracks whether the microphone is listening.
   bool _isListening = false;
@@ -62,40 +62,31 @@ class _MoodScreenState extends State<MoodScreen> {
   static const String _selfieWarningPreferenceKey =
       'hide_selfie_privacy_warning';
 
-  @override
-  void initState() {
-    super.initState();
+  // Speech and the image models start on first use, not here. The tabs
+  // are all built when the app opens, so loading two 3.7 MB models and
+  // the speech service in initState slowed down every launch (and asked
+  // for the microphone before anyone tapped the mic).
 
-    _initializeSpeech();
-    _initializeImageClassifier();
-  }
+  /// Loads the two TensorFlow Lite models the first time an image is
+  /// picked, then reuses them. Throws if they can't be loaded; the next
+  /// try loads them again.
+  Future<MoodImageClassifier> _loadImageClassifier() {
+    final loaded = _imageClassifier;
+    if (loaded != null) return Future.value(loaded);
 
-  /// Initializes the local TensorFlow Lite image models.
-  Future<void> _initializeImageClassifier() async {
-    final classifier = MoodImageClassifier();
-
-    try {
-      await classifier.load();
-
-      if (!mounted) {
-        classifier.dispose();
-        return;
-      }
-
-      setState(() {
+    return _imageClassifierLoading ??= () async {
+      final classifier = MoodImageClassifier();
+      try {
+        await classifier.load();
         _imageClassifier = classifier;
-        _imageClassifierError = null;
-      });
-    } catch (error, stackTrace) {
-      debugPrint('Could not load image models: $error');
-      debugPrint('$stackTrace');
-
-      if (!mounted) return;
-
-      setState(() {
-        _imageClassifierError = error.toString();
-      });
-    }
+        return classifier;
+      } catch (error, stackTrace) {
+        debugPrint('Could not load image models: $error');
+        debugPrint('$stackTrace');
+        _imageClassifierLoading = null; // Try again next time
+        rethrow;
+      }
+    }();
   }
 
   /// Shows the privacy notice before opening the camera.
@@ -111,6 +102,8 @@ class _MoodScreenState extends State<MoodScreen> {
     if (hideWarning) {
       return true;
     }
+
+    if (!mounted) return false;
 
     bool doNotShowAgain = false;
 
@@ -243,15 +236,10 @@ class _MoodScreenState extends State<MoodScreen> {
   Future<void> _pickAndClassifyImage(
     ImageSource source,
   ) async {
-    final classifier = _imageClassifier;
-
-    if (classifier == null) {
-      _showMessage(
-        _imageClassifierError ??
-            'The image classifier is still loading.',
-      );
-      return;
-    }
+    // Start loading the models while the camera or gallery is open.
+    // Errors are handled when the result is needed, below.
+    final loading = _loadImageClassifier();
+    loading.ignore();
 
     XFile? selectedFile;
 
@@ -267,6 +255,14 @@ class _MoodScreenState extends State<MoodScreen> {
         setState(() {
           _classifyingImage = true;
         });
+      }
+
+      final MoodImageClassifier classifier;
+      try {
+        classifier = await loading;
+      } catch (_) {
+        _showMessage("Couldn't load the image mood models. Try again.");
+        return;
       }
 
       // Runs the local selfie or general-image model.
@@ -335,26 +331,48 @@ class _MoodScreenState extends State<MoodScreen> {
     _openMood(matchedMood);
   }
 
-  /// Initializes Android speech recognition.
-  Future<void> _initializeSpeech() async {
-    final available = await _speech.initialize();
+  /// Starts speech recognition once, on the first mic tap. False if it's
+  /// missing or the microphone permission was denied.
+  Future<bool> _initializeSpeech() async {
+    final ready = _speechReady;
+    if (ready != null) return ready;
 
-    if (!mounted) return;
-
-    setState(() {
-      _speechReady = available;
-    });
+    bool available;
+    try {
+      available = await _speech.initialize(
+        onStatus: (status) {
+          // Listening also ends on its own after a pause.
+          if ((status == SpeechToText.doneStatus ||
+                  status == SpeechToText.notListeningStatus) &&
+              mounted &&
+              _isListening) {
+            setState(() => _isListening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted && _isListening) {
+            setState(() => _isListening = false);
+          }
+        },
+      );
+    } catch (error) {
+      debugPrint('Could not start speech recognition: $error');
+      available = false;
+    }
+    _speechReady = available;
+    return available;
   }
 
   /// Starts listening for a spoken mood.
   Future<void> _startListening() async {
-    if (!_speechReady) {
+    if (!await _initializeSpeech()) {
       _showMessage(
         'Speech recognition is unavailable or microphone '
         'permission was denied.',
       );
       return;
     }
+    if (!mounted) return;
 
     setState(() {
       _isListening = true;
@@ -502,8 +520,12 @@ class _MoodScreenState extends State<MoodScreen> {
 
   @override
   void dispose() {
-    _speech.cancel();
-    _imageClassifier?.dispose();
+    if (_speechReady == true) _speech.cancel();
+    // Also frees models that finish loading after the page is gone.
+    _imageClassifierLoading?.then(
+      (classifier) => classifier.dispose(),
+      onError: (Object _) {},
+    );
     super.dispose();
   }
 
