@@ -3,7 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>NoiReel uses your photos so you can pick a profile picture.</string>
+	<string>NoiReel uses your photos for your profile picture and to read a mood from a picture you choose.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>NoiReel uses the camera when you take a selfie to read your mood. The photo stays on your phone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NoiReel listens when you tap the mic so you can say how you feel.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>NoiReel turns what you say into a mood to show you matching titles.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

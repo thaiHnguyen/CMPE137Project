@@ -10,6 +10,7 @@ import '../widgets/action_colors.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/library_events.dart';
+import '../widgets/list_picker.dart';
 import '../widgets/poster_card.dart';
 import '../widgets/review_card.dart';
 import 'all_reviews_screen.dart';
@@ -191,31 +192,13 @@ class _TitleDetailsScreenState extends State<TitleDetailsScreen> {
       return;
     }
 
-    final picked = await showModalBottomSheet<UserListSummary>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => _ListPicker(api: widget.api, token: session.token),
+    final message = await addTitleToList(
+      context,
+      api: widget.api,
+      token: session.token,
+      titleId: widget.title.id,
     );
-    if (picked == null || !mounted) return;
-
-    try {
-      final list = await widget.api.getMyList(session.token, picked.id);
-      if (list.entries.any((t) => t.id == widget.title.id)) {
-        _snack('Already in "${list.name}".');
-        return;
-      }
-      await widget.api.updateList(
-        session.token,
-        list.id,
-        name: list.name,
-        description: list.description,
-        titleIds: [for (final t in list.entries) t.id, widget.title.id],
-      );
-      _snack('Added to "${list.name}".');
-    } on ApiException catch (e) {
-      _snack(e.message);
-    }
+    if (message != null) _snack(message);
   }
 
   @override
@@ -672,10 +655,14 @@ class _Backdrop extends StatelessWidget {
     }
 
     final height = heightFor(width);
+    // Decode at the width it's shown, not TMDB's full 1280 px (about
+    // 3.7 MB in memory). The blurred poster needs even less detail
+    final pixels = (width * MediaQuery.devicePixelRatioOf(context)).ceil();
     final Widget image = url != null
         ? Image.network(
       url,
       fit: BoxFit.cover,
+      cacheWidth: pixels < 1280 ? pixels : null,
       errorBuilder: (_, _, _) => const SizedBox.shrink(),
     )
         : ImageFiltered(
@@ -683,6 +670,7 @@ class _Backdrop extends StatelessWidget {
       child: Image.network(
         fallback!,
         fit: BoxFit.cover,
+        cacheWidth: 200,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
@@ -1425,89 +1413,6 @@ class _RatingsChart extends StatelessWidget {
     final whole = halves ~/ 2;
     final label = halves.isOdd ? '$whole½' : '$whole';
     return '$label ${halves == 2 ? 'star' : 'stars'}';
-  }
-}
-
-/// Your lists to pick from, for "3 dots" -> Add to a list
-class _ListPicker extends StatelessWidget {
-  const _ListPicker({required this.api, required this.token});
-
-  final ApiClient api;
-  final String token;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-        ),
-        child: FutureBuilder<List<UserListSummary>>(
-          future: api.getMyLists(token),
-          builder: (context, snapshot) {
-            Widget body;
-            if (snapshot.connectionState != ConnectionState.done) {
-              body = const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            } else if (snapshot.hasError) {
-              body = Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('${snapshot.error}', textAlign: TextAlign.center),
-              );
-            } else if (snapshot.data!.isEmpty) {
-              body = const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  "You haven't made any lists yet. Make one from the List "
-                      'tab on your Profile.',
-                  textAlign: TextAlign.center,
-                ),
-              );
-            } else {
-              final lists = snapshot.data!;
-              body = Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final list in lists)
-                      ListTile(
-                        leading: const Icon(Icons.list_alt),
-                        title: Text(
-                          list.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          '${list.entryCount} '
-                              '${list.entryCount == 1 ? 'entry' : 'entries'}',
-                        ),
-                        onTap: () => Navigator.pop(context, list),
-                      ),
-                  ],
-                ),
-              );
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Add to a list',
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                body,
-                const SizedBox(height: 8),
-              ],
-            );
-          },
-        ),
-      ),
-    );
   }
 }
 

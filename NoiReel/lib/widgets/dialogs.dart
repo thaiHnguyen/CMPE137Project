@@ -61,6 +61,30 @@ Future<bool> confirmDelete(
   return delete ?? false;
 }
 
+/// "Skip this title?" before Next, like Steam's discovery. Returns true for Next
+/// Tapping outside the box counts as Stay. Use on Pick For Me Screen
+Future<bool> confirmSkip(BuildContext context, String name) async {
+  final skip = await showDialog<bool>(
+    context: context,
+    builder: (context) => _NoiReelDialog(
+      title: 'Skip this title?',
+      message: "You can't come back to \"$name\" once you move on.",
+      actions: [
+        _DialogButton(
+          label: 'Next',
+          primary: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+        _DialogButton(
+          label: 'Stay',
+          onPressed: () => Navigator.pop(context, false),
+        ),
+      ],
+    ),
+  );
+  return skip ?? false;
+}
+
 /// What a guest chose in [askGuestToSignIn]
 enum GuestChoice {
   /// Open the Log in page

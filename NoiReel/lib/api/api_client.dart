@@ -84,6 +84,29 @@ class ApiClient {
     ];
   }
 
+  /// `GET /pick`: Pick for me's discovery queue. The 12 titles that best
+  /// fit [moodId] (match) or its opposite (regulate), no longer than
+  /// [maxMinutes] (null: any length). With a [token], titles the user
+  /// already logged, rated or reviewed are left out
+  Future<PickQueue> getPickQueue({
+    required int moodId,
+    required PickMode mode,
+    int? maxMinutes,
+    String? token,
+  }) async {
+    final json = await _send(
+      'GET',
+      '/pick',
+      query: {
+        'mood': '$moodId',
+        'mode': mode.name,
+        if (maxMinutes != null) 'minutes': '$maxMinutes',
+      },
+      token: token,
+    );
+    return PickQueue.fromJson(json);
+  }
+
   /// `GET /search?q=`: titles whose name, director/creator or cast match
   /// [query], best match first, [limit] per page (GU-02.02)
   Future<TitlePage> search(

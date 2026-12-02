@@ -64,17 +64,31 @@ class PosterImage extends StatelessWidget {
         aspectRatio: 2 / 3,
         child: url == null
             ? _Placeholder(type: type)
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                // Show the placeholder while loading or if it fails
-                loadingBuilder: (context, child, progress) =>
-                    progress == null ? child : _Placeholder(type: type),
-                errorBuilder: (context, error, stack) =>
-                    _Placeholder(type: type),
+            : LayoutBuilder(
+                builder: (context, constraints) => Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  // Decode at the size it's shown, not TMDB's full 500 px
+                  // (about 1.5 MB each in memory), so screens full of
+                  // posters load faster and use far less memory
+                  cacheWidth: _decodeWidth(context, constraints.maxWidth),
+                  // Show the placeholder while loading or if it fails
+                  loadingBuilder: (context, child, progress) =>
+                      progress == null ? child : _Placeholder(type: type),
+                  errorBuilder: (context, error, stack) =>
+                      _Placeholder(type: type),
+                ),
               ),
       ),
     );
+  }
+
+  /// The poster's width in device pixels, at most TMDB's 500. Null (full
+  /// size) when the width isn't known
+  static int? _decodeWidth(BuildContext context, double width) {
+    if (!width.isFinite || width <= 0) return null;
+    final pixels = (width * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return pixels > 500 ? 500 : pixels;
   }
 }
 
