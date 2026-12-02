@@ -85,6 +85,29 @@ Rules:
 - **Search:** matches part of a title, director, creator or cast name, ignoring case. Results go exact title, title starts with the keyword, title contains it, then person match. The keyword is 1-100 characters. For `total: 0`, show "No results" and a suggestion to broaden the search (GU-02.04).
 - **Shuffled mood page:** `GET /moods/:id/titles?shuffle=<number>` returns the same titles in a random order. The same number always gives the same order, so keep it while loading more pages (no repeats) and send a new one to reshuffle. The number is 1-2147483647.
 
+## Pick for me
+
+`GET /pick?mood=4&mode=regulate&minutes=120`: Pick for me's discovery queue. Logging in is optional: with `Authorization: Bearer <token>`, titles you already logged, rated or reviewed are left out.
+
+| Param | Meaning |
+|---|---|
+| `mood` | How you feel (a mood id). Required. |
+| `mode` | `match` (default): titles for that mood. `regulate`: titles for its opposite moods (`counterMoodIds`). |
+| `minutes` | 1-600. Only movies that long or shorter, or shows whose episodes are. Titles with no known length are left out. Leave it out for any length. |
+
+| Success | Errors |
+|---|---|
+| `200 {mood: Mood, mode, targetMoodIds: [int], titles: [PickTitle]}` | `400 {error:"invalid", message}` for a bad param, or `regulate` on a mood with no opposite. `404 {error:"not_found", message}` for an unknown mood. |
+
+```
+PickTitle {titleId, type, name, year, posterUrl, runtimeMin, seasons, episodes,
+           makers: [String], primaryMood: {moodId, name, colorHex} | null}
+```
+
+- Up to 12 titles, best fit first: the highest `mood_score` for any target mood, then TMDB rating, then popularity. Same rules as mood rows: a poster, and at least 200 TMDB votes unless users voted the mood or an admin curated it.
+- `makers` are directors for a movie and creators for a show, in billing order. `runtimeMin` is the episode length for a show.
+- `primaryMood` is the title's top mood tag (the same one the details page shows first), which can differ from the mood asked for.
+
 ## Mood voting
 
 Needs a logged-in registered user (`Authorization: Bearer <token>`). Each user can vote **up to 3 moods per title**, and opposite moods (like Hopeful and Gloomy) are allowed.
