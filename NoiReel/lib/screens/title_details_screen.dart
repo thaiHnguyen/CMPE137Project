@@ -655,10 +655,14 @@ class _Backdrop extends StatelessWidget {
     }
 
     final height = heightFor(width);
+    // Decode at the width it's shown, not TMDB's full 1280 px (about
+    // 3.7 MB in memory). The blurred poster needs even less detail
+    final pixels = (width * MediaQuery.devicePixelRatioOf(context)).ceil();
     final Widget image = url != null
         ? Image.network(
       url,
       fit: BoxFit.cover,
+      cacheWidth: pixels < 1280 ? pixels : null,
       errorBuilder: (_, _, _) => const SizedBox.shrink(),
     )
         : ImageFiltered(
@@ -666,6 +670,7 @@ class _Backdrop extends StatelessWidget {
       child: Image.network(
         fallback!,
         fit: BoxFit.cover,
+        cacheWidth: 200,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
