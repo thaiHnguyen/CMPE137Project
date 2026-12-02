@@ -644,50 +644,83 @@ class _MoodScreenState extends State<MoodScreen> {
         ),
       ),
 
-      // These buttons remain fixed while the mood list scrolls.
-      floatingActionButtonLocation:
-          FloatingActionButtonLocation.centerFloat,
-
-      floatingActionButton: Row(
+      // Small round buttons at the bottom right, the same size and theme
+      // colors as Profile's + New list button. They stay put while the
+      // mood rows scroll.
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Starts or stops voice mood detection.
-          FloatingActionButton.large(
-            heroTag: 'voiceMoodButton',
-            tooltip: _isListening
-                ? 'Stop listening'
-                : 'Describe your mood',
-            onPressed: _isListening
-                ? _stopListening
-                : _startListening,
-            child: Icon(
-              _isListening
-                  ? Icons.mic
-                  : Icons.mic_none,
-            ),
-          ),
-
-          const SizedBox(width: 24),
-
           // Opens the camera/gallery selection menu.
-          FloatingActionButton.large(
+          _MoodActionButton(
             heroTag: 'imageMoodButton',
             tooltip: 'Choose an image',
-            onPressed: _classifyingImage
-                ? null
-                : _showImageSourceChooser,
-            child: _classifyingImage
-                ? const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                    ),
-                  )
-                : const Icon(Icons.image),
+            onPressed: _classifyingImage ? null : _showImageSourceChooser,
+            busy: _classifyingImage,
+            icon: Icons.image_outlined,
+          ),
+          const SizedBox(height: 12),
+          // Starts or stops voice mood detection.
+          _MoodActionButton(
+            heroTag: 'voiceMoodButton',
+            tooltip: _isListening ? 'Stop listening' : 'Describe your mood',
+            onPressed: _isListening ? _stopListening : _startListening,
+            active: _isListening,
+            icon: _isListening ? Icons.mic : Icons.mic_none,
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A small round button in the theme's button colors, like Profile's
+/// + New list. [active] swaps the colors (the mic while listening);
+/// [busy] shows a spinner instead of the icon.
+class _MoodActionButton extends StatelessWidget {
+  const _MoodActionButton({
+    required this.heroTag,
+    required this.tooltip,
+    required this.onPressed,
+    required this.icon,
+    this.active = false,
+    this.busy = false,
+  });
+
+  final String heroTag;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final IconData icon;
+  final bool active;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final background = active ? colors.onPrimary : colors.primary;
+    final foreground = active ? colors.primary : colors.onPrimary;
+    return FloatingActionButton.small(
+      heroTag: heroTag,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      backgroundColor: background,
+      foregroundColor: foreground,
+      shape: CircleBorder(
+        // A ring in the button color keeps the swapped mic visible
+        side: active
+            ? BorderSide(color: colors.primary, width: 2)
+            : BorderSide.none,
+      ),
+      child: busy
+          ? SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: foreground,
+              ),
+            )
+          : Icon(icon),
     );
   }
 }
