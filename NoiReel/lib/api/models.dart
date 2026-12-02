@@ -22,7 +22,7 @@ class Mood {
   final int id;                   /// `moodId`, used in `/moods/:id/titles`
   final String name;              /// Mood name. Matches a theme name
   final String? description;      /// Short description, if any
-  final List<int> counterMoodIds; /// Opposite moods, for Regulate mode later
+  final List<int> counterMoodIds; /// Opposite moods, for Regulate
 }
 
 /// A title as shown on a poster card.
@@ -632,4 +632,69 @@ class ReviewPage {
 
   final List<Review> reviews;
   final int total; // Across all pages
+}
+
+/// Pick for me: stay with how you feel, or move toward its opposite
+enum PickMode {
+  /// Titles for the mood you're in
+  match,
+
+  /// Titles for the opposite mood, to lift or settle it
+  regulate,
+}
+
+/// One title in Pick for me's discovery queue
+class PickTitle {
+  /// Creates a [PickTitle]
+  const PickTitle({
+    required this.card,
+    this.runtimeMin,
+    this.seasons,
+    this.episodes,
+    this.makers = const [],
+    this.primaryMood,
+  });
+
+  /// Reads one queue title from the server's JSON
+  factory PickTitle.fromJson(Map<String, dynamic> json) => PickTitle(
+    card: TitleCard.fromJson(json),
+    runtimeMin: json['runtimeMin'] as int?,
+    seasons: json['seasons'] as int?,
+    episodes: json['episodes'] as int?,
+    makers: (json['makers'] as List<dynamic>? ?? []).cast<String>(),
+    primaryMood: (json['primaryMood'] as Map<String, dynamic>?)?['name']
+        as String?,
+  );
+
+  final TitleCard card;
+  final int? runtimeMin;     // Movie length, or episode length for TV
+  final int? seasons;        // TV only
+  final int? episodes;       // TV only
+  final List<String> makers; // Directors, or creators for TV
+  final String? primaryMood; // The title's top mood tag, if any
+}
+
+/// `GET /pick`: the mood asked about, the moods the titles fit (itself,
+/// or its opposites for Regulate) and up to 12 titles, best fit first
+class PickQueue {
+  /// Creates a [PickQueue]
+  const PickQueue({
+    required this.mood,
+    required this.targetMoodIds,
+    required this.titles,
+  });
+
+  /// Reads the server's JSON
+  factory PickQueue.fromJson(Map<String, dynamic> json) => PickQueue(
+    mood: Mood.fromJson(json['mood'] as Map<String, dynamic>),
+    targetMoodIds: (json['targetMoodIds'] as List<dynamic>).cast<int>(),
+    titles: [
+      for (final t in json['titles'] as List<dynamic>)
+        PickTitle.fromJson(t as Map<String, dynamic>),
+    ],
+  );
+
+  final Mood mood;
+  final List<int> targetMoodIds;
+  final List<PickTitle> titles;
 }
