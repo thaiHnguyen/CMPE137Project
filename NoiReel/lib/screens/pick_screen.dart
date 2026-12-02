@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../widgets/fade_slide_in.dart';
-import 'pick_questions_sreen.dart';
-
+import 'pick_questions_screen.dart';
 /// The Pick for me tab (RU-05, RU-07): Manual and Automatic.
 ///
 /// Manual asks how you feel, whether to stay with it or regulate it, and
@@ -49,13 +48,10 @@ class PickScreen extends StatelessWidget {
               icon: Icons.quiz_outlined,
               heading: 'Pick for me',
               text:
-                  'Answer three quick questions: how you feel, whether to '
-                  'stay with that mood or regulate it, and how much time '
-                  'you have.\n\n'
-                  "We'll line up the 12 titles that fit best and show them "
-                  'one at a time. Save the ones you like to Favorites, '
-                  'Watchlist or a list. Once you skip a title, it\'s gone '
-                  'from this queue.',
+                  'Tell us how you feel, whether to stay with it or '
+                  'regulate it, and how much time you have. Then see your '
+                  '12 best matches one at a time. A skipped title '
+                  "doesn't come back.",
               action: ElevatedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -100,12 +96,12 @@ class _IntroCard extends StatelessWidget {
     final body = theme.colorScheme.onSurface;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: FadeSlideIn(
             child: Container(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
@@ -116,7 +112,7 @@ class _IntroCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(icon, size: 48, color: body.withValues(alpha: 0.85)),
+                  Icon(icon, size: 40, color: body.withValues(alpha: 0.85)),
                   const SizedBox(height: 12),
                   Text(
                     heading,
@@ -132,7 +128,7 @@ class _IntroCard extends StatelessWidget {
                     style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
                   ),
                   if (action != null) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     SizedBox(height: 48, child: action),
                   ],
                 ],
