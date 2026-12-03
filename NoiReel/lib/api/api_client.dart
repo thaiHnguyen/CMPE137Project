@@ -9,14 +9,10 @@ import 'models.dart';
 /// A request to the NoiReel server that failed
 class ApiException implements Exception {
   /// Creates an [ApiException].
-  ApiException(
-    this.message, {
-    this.statusCode,
-    this.body = const {},
-  });
+  ApiException(this.message, {this.statusCode, this.body = const {}});
 
-  final String message;         // Message that can be shown to the user
-  final int? statusCode;        // HTTP status, if the server answered at all
+  final String message; // Message that can be shown to the user
+  final int? statusCode; // HTTP status, if the server answered at all
   final Map<String, dynamic> body; // The server's JSON error, if any
 
   /// The server's error code, e.g. `incorrect`, `locked` or `taken`
@@ -86,12 +82,15 @@ class ApiClient {
 
   /// `GET /pick`: Pick for me's discovery queue. The 12 titles that best
   /// fit [moodId] (match) or its opposite (regulate), no longer than
-  /// [maxMinutes] (null: any length). With a [token], titles the user
-  /// already logged, rated or reviewed are left out
+  /// [maxMinutes] (null: any length), drawn at random so each queue is
+  /// different. [seen] titles (from recent queues) only come back when
+  /// there aren't enough others. With a [token], titles the user already
+  /// logged, rated or reviewed are left out
   Future<PickQueue> getPickQueue({
     required int moodId,
     required PickMode mode,
     int? maxMinutes,
+    List<int> seen = const [],
     String? token,
   }) async {
     final json = await _send(
@@ -101,6 +100,7 @@ class ApiClient {
         'mood': '$moodId',
         'mode': mode.name,
         if (maxMinutes != null) 'minutes': '$maxMinutes',
+        if (seen.isNotEmpty) 'seen': seen.join(','),
       },
       token: token,
     );
@@ -109,11 +109,7 @@ class ApiClient {
 
   /// `GET /search?q=`: titles whose name, director/creator or cast match
   /// [query], best match first, [limit] per page (GU-02.02)
-  Future<TitlePage> search(
-    String query, {
-    int page = 1,
-    int limit = 20,
-  }) async {
+  Future<TitlePage> search(String query, {int page = 1, int limit = 20}) async {
     final json = await _get('/search', {
       'q': query,
       'page': '$page',
@@ -150,11 +146,7 @@ class ApiClient {
       'POST',
       '/me/lists',
       token: token,
-      body: {
-        'name': name,
-        'description': description,
-        'titleIds': titleIds,
-      },
+      body: {'name': name, 'description': description, 'titleIds': titleIds},
     );
     return UserListDetails.fromJson(json['list'] as Map<String, dynamic>);
   }
@@ -173,11 +165,7 @@ class ApiClient {
       'PUT',
       '/me/lists/$listId',
       token: token,
-      body: {
-        'name': name,
-        'description': description,
-        'titleIds': titleIds,
-      },
+      body: {'name': name, 'description': description, 'titleIds': titleIds},
     );
     return UserListDetails.fromJson(json['list'] as Map<String, dynamic>);
   }
@@ -298,11 +286,7 @@ class ApiClient {
       'GET',
       '/titles/$titleId/reviews',
       token: token,
-      query: {
-        'page': '$page',
-        'limit': '$limit',
-        if (mine) 'mine': '1',
-      },
+      query: {'page': '$page', 'limit': '$limit', if (mine) 'mine': '1'},
     );
     return ReviewPage.fromJson(json);
   }
@@ -446,11 +430,11 @@ class ApiClient {
     required String username,
     required String password,
   }) async {
-    final json = await _send('POST', '/auth/register', body: {
-      'email': email,
-      'username': username,
-      'password': password,
-    });
+    final json = await _send(
+      'POST',
+      '/auth/register',
+      body: {'email': email, 'username': username, 'password': password},
+    );
     return AuthResult.fromJson(json);
   }
 
@@ -459,10 +443,11 @@ class ApiClient {
     required String login,
     required String password,
   }) async {
-    final json = await _send('POST', '/auth/login', body: {
-      'login': login,
-      'password': password,
-    });
+    final json = await _send(
+      'POST',
+      '/auth/login',
+      body: {'login': login, 'password': password},
+    );
     return AuthResult.fromJson(json);
   }
 
@@ -485,8 +470,7 @@ class ApiClient {
   Future<Map<String, dynamic>> _get(
     String path, [
     Map<String, String>? query,
-  ]) =>
-      _send('GET', path, query: query);
+  ]) => _send('GET', path, query: query);
 
   /// Sends a request and returns its JSON body. Anything other than a
   /// 2xx answer becomes an [ApiException] carrying the server's message

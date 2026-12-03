@@ -30,6 +30,17 @@ void main() {
       expect(parsePickQuery({'mood': '1', 'mode': 'lift'}).error, isNotNull);
     });
 
+    test('seen: comma-separated title ids, empty by default', () {
+      expect(parsePickQuery({'mood': '1'}).query!.seen, isEmpty);
+      expect(
+        parsePickQuery({'mood': '1', 'seen': '12, 40,7'}).query!.seen,
+        [12, 40, 7],
+      );
+      expect(parsePickQuery({'mood': '1', 'seen': '12,x'}).error, isNotNull);
+      final tooMany = List.generate(101, (i) => i + 1).join(',');
+      expect(parsePickQuery({'mood': '1', 'seen': tooMany}).error, isNotNull);
+    });
+
     test('minutes must be 1 to 600', () {
       expect(parsePickQuery({'mood': '1', 'minutes': '0'}).error, isNotNull);
       expect(parsePickQuery({'mood': '1', 'minutes': '601'}).error, isNotNull);

@@ -6,10 +6,11 @@ import 'package:server/dao/mood_dao.dart';
 import 'package:server/dao/pick_dao.dart';
 import 'package:server/pick/pick_query.dart';
 
-/// GET /pick?mood=3&mode=match|regulate[&minutes=90]
-/// Pick for me's discovery queue (RU-05, RU-07): has 12 titles that best
+/// GET /pick?mood=3&mode=match|regulate[&minutes=90][&seen=12,40]
+/// Pick for me's discovery queue (RU-05, RU-07): the 12 titles that best
 /// fit how you feel (match) or its opposite (regulate), and fit in the
-/// time you have
+/// time you have. Picked at random from the best matches, so each queue
+/// is different, avoiding the `seen` titles while there are others
 ///
 /// Logging in is optional; with it, titles you already logged, rated or
 /// reviewed are left out
@@ -37,6 +38,7 @@ Future<Response> onRequest(RequestContext context) async {
   final titles = await context.read<PickDao>().queue(
         targets,
         maxMinutes: query.maxMinutes,
+        seen: query.seen,
         viewerId: viewer?.userId,
       );
   return Response.json(
