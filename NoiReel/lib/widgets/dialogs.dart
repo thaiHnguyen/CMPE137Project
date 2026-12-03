@@ -61,8 +61,9 @@ Future<bool> confirmDelete(
   return delete ?? false;
 }
 
-/// "Skip this title?" before Next, like Steam's discovery. Returns true for Next
-/// Tapping outside the box counts as Stay. Use on Pick For Me Screen
+/// Pick for me's "Skip this title?" before Next, like Steam's discovery
+/// queue: a skipped title can't be brought back. Returns true for Next.
+/// Tapping outside the box counts as Stay
 Future<bool> confirmSkip(BuildContext context, String name) async {
   final skip = await showDialog<bool>(
     context: context,
@@ -83,6 +84,30 @@ Future<bool> confirmSkip(BuildContext context, String name) async {
     ),
   );
   return skip ?? false;
+}
+
+/// Pick for me's "Finish and add 'title' to Watchlist?" when leaving
+/// the queue. True: Yes, false: No, null: closed by tapping outside the
+/// box or Back (stay in the queue)
+Future<bool?> confirmFinish(BuildContext context, String name) {
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => _NoiReelDialog(
+      title: 'Finish and add "$name" to Watchlist?',
+      message: 'Choose No to finish without adding it.',
+      actions: [
+        _DialogButton(
+          label: 'Yes',
+          primary: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+        _DialogButton(
+          label: 'No',
+          onPressed: () => Navigator.pop(context, false),
+        ),
+      ],
+    ),
+  );
 }
 
 /// What a guest chose in [askGuestToSignIn]
@@ -177,7 +202,7 @@ class _DialogButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
   final bool primary; // Filled button
-  final bool plain;   // Text only
+  final bool plain; // Text only
 
   @override
   Widget build(BuildContext context) {

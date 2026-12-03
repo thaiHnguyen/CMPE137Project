@@ -13,9 +13,37 @@ import 'login_screen.dart';
 import 'register_screen.dart';
 import 'title_details_screen.dart';
 
+/// The titles shown in recent Pick for me queues, newest last. Sent as
+/// `seen` so the next queue shows other titles. Kept until the app
+/// closes, at most [max]
+class PickHistory {
+  PickHistory._();
+
+  /// Most titles remembered (the server's limit for `seen`)
+  static const max = 100;
+
+  static final _ids = <int>[];
+
+  /// The remembered titles, oldest first
+  static List<int> get recent => List.unmodifiable(_ids);
+
+  /// Remembers that [titleId] was shown
+  static void add(int titleId) {
+    _ids
+      ..remove(titleId)
+      ..add(titleId);
+    if (_ids.length > max) _ids.removeAt(0);
+  }
+
+  /// Forgets everything (for tests)
+  @visibleForTesting
+  static void clear() => _ids.clear();
+}
+
 /// Pick for me's discovery queue, like Steam's: the 12 titles that fit
 /// best, one at a time. Next asks first, because a skipped title can't be
-/// brought back. Finish or Cancel goes back to the Manual tab
+/// brought back. Finish (which offers to add the pick on screen to the
+/// Watchlist) or Cancel goes back to the Manual tab
 class DiscoveryQueueScreen extends StatefulWidget {
   /// Creates the queue for [mood] in [mode], no longer than [maxMinutes]
   /// (null: any length)
@@ -62,9 +90,10 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
       moodId: widget.mood.id,
       mode: widget.mode,
       maxMinutes: widget.maxMinutes,
+      seen: PickHistory.recent,
       token: AuthScope.maybeOf(context)?.value?.token,
     );
-    if (queue.titles.isNotEmpty) _loadStatus(queue.titles.first.card.id);
+    if (queue.titles.isNotEmpty) _shown(queue.titles.first);
     return queue;
   }
 
@@ -72,6 +101,13 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
     _index = 0;
     _queue = _load();
   });
+
+  /// A pick came on screen: remember it for the next queue, and load
+  /// its heart and clock
+  void _shown(PickTitle pick) {
+    PickHistory.add(pick.card.id);
+    _loadStatus(pick.card.id);
+  }
 
   /// Whether a title is already in Favorites and Watchlist, for the
   /// heart and clock
@@ -104,6 +140,38 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
     }
   }
 
+  /// Finish: asks to add the pick on screen to the Watchlist, then goes
+  /// back to the Manual tab. Guests, admins and picks already in the
+  /// Watchlist just finish. Closing the box stays in the queue
+  Future<void> _finish(PickTitle pick) async {
+    final token = _token;
+    final card = pick.card;
+    if (token == null || (_status[card.id]?.watchlist ?? false)) {
+      _close(message: 'Queue finished.');
+      return;
+    }
+
+    final add = await confirmFinish(context, card.name);
+    if (add == null || !mounted) return;
+    if (!add) {
+      _close(message: 'Queue finished.');
+      return;
+    }
+
+    try {
+      await widget.api.setInCollection(
+        token,
+        card.id,
+        Collection.watchlist,
+        add: true,
+      );
+      notifyLibraryChanged();
+      if (mounted) _close(message: 'Added "${card.name}" to your Watchlist.');
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
+  }
+
   Future<void> _next(PickQueue queue) async {
     final current = queue.titles[_index];
     if (!await confirmSkip(context, current.card.name) || !mounted) return;
@@ -111,7 +179,7 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
       _index++;
       _busy.clear();
     });
-    _loadStatus(queue.titles[_index].card.id);
+    _shown(queue.titles[_index]);
   }
 
   /// A guest is asked to sign in; an admin is told they can't. Returns
@@ -313,7 +381,7 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () => _close(message: 'Queue finished.'),
+                        onPressed: () => _finish(pick),
                         child: const Text('Finish'),
                       ),
                     ),

@@ -94,6 +94,7 @@ Rules:
 | `mood` | How you feel (a mood id). Required. |
 | `mode` | `match` (default): titles for that mood. `regulate`: titles for its opposite moods (`counterMoodIds`). |
 | `minutes` | 1-600. Only movies that long or shorter, or shows whose episodes are. Titles with no known length are left out. Leave it out for any length. |
+| `seen` | Optional. Up to 100 comma-separated title ids shown in recent queues, like `12,40,7`. They're only used when there aren't 12 others. |
 
 | Success | Errors |
 |---|---|
@@ -104,7 +105,7 @@ PickTitle {titleId, type, name, year, posterUrl, runtimeMin, seasons, episodes,
            makers: [String], primaryMood: {moodId, name, colorHex} | null}
 ```
 
-- Up to 12 titles, best fit first: the highest `mood_score` for any target mood, then TMDB rating, then popularity. Same rules as mood rows: a poster, and at least 200 TMDB votes unless users voted the mood or an admin curated it.
+- Up to 12 titles, drawn at random from the 60 best matches (the highest `mood_score` for any target mood, then TMDB rating, then popularity), so each call gives a different queue. They're returned best fit first. Same rules as mood rows: a poster, and at least 200 TMDB votes unless users voted the mood or an admin curated it.
 - `makers` are directors for a movie and creators for a show, in billing order. `runtimeMin` is the episode length for a show.
 - `primaryMood` is the title's top mood tag (the same one the details page shows first), which can differ from the mood asked for.
 
