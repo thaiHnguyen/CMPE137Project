@@ -41,6 +41,8 @@ CMPE-137 SJSU, Fall 2026
   - Lists show as cards with their first posters. Tap one to see its entries in a poster grid.
   - The **…** menu on a list edits it (rename, change the description, add or remove entries, or **hold a poster to drag it** to a new spot) or deletes it ("Delete the list?").
   - Leaving the editor or Profile Settings with unsaved changes, through Back, Cancel, x or the nav bar, asks "Discard changes?" first.
+- **Pick for me:** answer how you feel, whether to stay with it or regulate it, and how much time you have, then go through a discovery queue of your 12 best matches. A skipped title doesn't come back; you can add picks to your Favorites or Watchlist.
+- **Mood from voice or a photo** (Mood tab): say how you feel, take a selfie or pick an image, and NoiReel suggests a mood on the device (TensorFlow Lite; nothing is uploaded).
 - **Animations:** pages, tabs, rows and sections fade in while sliding up. They're skipped if the device has reduced motion turned on.
 
 ### Server
@@ -54,12 +56,12 @@ All routes are in [server/API.md](server/API.md).
 - **Profile:** name, bio, pronoun, email, Greatest Of All Time, and photo uploads (`/me/profile`). Photos are saved in `server/public/avatars/` and served by Dart Frog.
 - **Favorites and Watchlist:** add, remove and reorder (`/me/favorites`, `/me/watchlist`, `/me/titles/:id/favorite|watchlist`).
 - **Reviews and logs:** one per user per title, saved in one go: date, rating, review, spoiler flag and mood votes (`/me/titles/:id/entry`). Ratings keep each title's average and chart up to date.
+- **Pick for me:** `GET /pick` builds the discovery queue by mood, match or regulate, and time.
 - **Similar titles, reviews, likes and comments:** `/titles/:id/similar`, `/titles/:id/reviews`, `/reviews/:id` (with its comments, likes and new comments) and `/comments/:id` (delete, like).
 - **Catalog:** imported from TMDB. Each title's starting moods come from its genres.
 
 ### Not built yet
 
-- **Pick for me** (guided picks by mood, match-or-lift, and available time) shows "Coming soon".
 - A diary of past logs, following other users, and a "Friends" reviews tab.
 - Delete account, search filters, and password reset.
 
@@ -109,7 +111,9 @@ CMPE137Project/
 │   │   │   ├── list_detail_screen.dart one list's page, with the … menu (Edit, Delete)
 │   │   │   ├── login_screen.dart       Log in form
 │   │   │   ├── register_screen.dart    Create account form
-│   │   │   └── coming_soon_screen.dart placeholder (Pick for me)
+│   │   │   ├── pick_screen.dart        Pick for me tab
+│   │   │   ├── pick_questions_screen.dart  Pick for me's three questions
+│   │   │   └── discovery_queue_screen.dart the 12-title discovery queue
 │   │   ├── theme/
 │   │   │   ├── noireel_theme.dart      all theme colors, and how they become a Flutter theme
 │   │   │   └── theme_controller.dart   current theme; saves it on the device
@@ -358,7 +362,7 @@ Use a full restart (stop and run again) after changing `.env`; hot reload won't 
 
 First time only:
 
-1. Install the **Flutter** plugin: **File → Settings → Plugins → Marketplace**, search "Flutter", then install it and restart.
+1. Install the **Flutter** plugin: **File -> Settings ->Plugins -> Marketplace**, search "Flutter", then install it and restart.
 2. Open the `NoiReel` folder, not the whole repo: **File -> Open -> CMPE137Project\NoiReel**. If asked, the Flutter SDK is at `C:\FlutterSDK\flutter`.
 3. In **Device Manager**, click **+ -> Create Virtual Device**, pick a phone such as the Pixel 7 Pro, download the recommended system image, and click **Finish**.
 
@@ -371,24 +375,3 @@ Every time:
    - keep `http://localhost:8080` and run `adb reverse tcp:8080 tcp:8080` after the emulator starts.
 4. Pick the emulator in the device dropdown at the top and click **Run**. The first build takes several minutes; later ones take seconds.
 5. Use **Hot Reload** (Ctrl+\\) after code changes.
-
-
-## Troubleshooting
-
-- **"Unable to load asset: .env"**: the file isn't next to `pubspec.yaml`, or you skipped `flutter pub get`.
-- **A value comes back empty**: the key name in `.env` doesn't match the code exactly.
-- **Requests to the server fail / "Can't reach the server"**: check the server is running (`dart_frog dev` in `server/`) and `API_URL` matches. On the emulator, use `10.0.2.2` or `adb reverse`.
-- **"Building with plugins requires symlink support"**: turn on Windows Developer Mode (see step 2).
-- **"Target of URI doesn't exist: package:shared_preferences"**: run `flutter pub get`.
-- **Home page says "No moods yet"**: run `server/db/seed_moods.sql` in Workbench.
-- **Few titles, or Search can't find a movie**: only imported titles are searchable. Run the importer with more `--pages`.
-- **Workbench "Error Code: 1175 ... safe update mode"**: the script needs `SET SQL_SAFE_UPDATES = 0;` at the top (`seed_moods.sql` already has it).
-- **Server says "rogue route" for `titles/[id].dart`**: delete `server/routes/titles/[id].dart`; it moved to `[id]/index.dart`.
-- **Emulator stuck on "Starting up"**: wait up to 5 minutes the first time. If it's still stuck, use **⋮ → Cold Boot Now**, and make sure **Windows Hypervisor Platform** is on in Windows Features.
-- **App is slow in Chrome**: `flutter run -d chrome` is a debug build. Try `flutter run -d chrome --profile` to see real speed.
-- **Details page shows no rating**: expected. The rating line appears once users can rate titles.
-- **"Something went wrong (405)" when saving a list or profile**: the server is running old route files. Make sure the new `server/` files are in place, then restart `dart_frog dev`.
-- **Profile tab shows an error, or Greatest Of All Time won't save**: run `db/update_profile.sql` (see "Updating an existing database").
-- **Profile photo doesn't show after uploading**: restart `dart_frog dev` so it serves `server/public/`, and check the folder `server/public/avatars/` exists.
-- **Lists or Profile Settings: "Admin accounts can't have lists."**: expected; admins don't have lists.
-- **Server freezes under heavy load**: a known bug in the `mysql_client` package. With more than 10 requests at the same moment, it hangs instead of waiting. A related bug: a database transaction that fails partway never gives its connection back, so repeated failures can freeze it too. Restart `dart_frog dev`.
