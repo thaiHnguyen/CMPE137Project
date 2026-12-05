@@ -197,19 +197,15 @@ void main() {
         ),
       );
 
-  testWidgets('Manual shows the description and Start; Automatic is next', (
+  testWidgets('shows the description and Start, with no Automatic tab', (
     tester,
   ) async {
     await pumpPick(tester);
 
-    expect(find.text('Manual'), findsOneWidget);
-    expect(find.text('Automatic'), findsOneWidget);
     expect(find.text('Pick for me'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
-
-    await tester.tap(find.text('Automatic'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Coming soon'), findsOneWidget);
+    expect(find.text('Automatic'), findsNothing);
+    expect(find.textContaining('Coming soon'), findsNothing);
   });
 
   testWidgets('Show my picks waits for all three answers', (tester) async {
@@ -347,7 +343,7 @@ void main() {
     expect(find.text('Sign in needed'), findsOneWidget);
   });
 
-  testWidgets('Cancel goes back to Manual', (tester) async {
+  testWidgets('Cancel goes back to the start', (tester) async {
     await pumpPick(tester);
     await answer(tester);
 
@@ -357,7 +353,7 @@ void main() {
     expect(find.text('How do you feel?'), findsNothing);
   });
 
-  testWidgets('Finish goes back to Manual too', (tester) async {
+  testWidgets('Finish goes back to the start too', (tester) async {
     await pumpPick(tester);
     await answer(tester);
 

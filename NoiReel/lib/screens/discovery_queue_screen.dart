@@ -43,7 +43,7 @@ class PickHistory {
 /// Pick for me's discovery queue, like Steam's: the 12 titles that fit
 /// best, one at a time. Next asks first, because a skipped title can't be
 /// brought back. Finish (which offers to add the pick on screen to the
-/// Watchlist) or Cancel goes back to the Manual tab
+/// Watchlist) or Cancel goes back to the Pick for me start
 class DiscoveryQueueScreen extends StatefulWidget {
   /// Creates the queue for [mood] in [mode], no longer than [maxMinutes]
   /// (null: any length)
@@ -129,7 +129,7 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Back to the Manual tab
+  /// Back to the Pick for me start
   void _close({String? message}) {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -141,7 +141,7 @@ class _DiscoveryQueueScreenState extends State<DiscoveryQueueScreen> {
   }
 
   /// Finish: asks to add the pick on screen to the Watchlist, then goes
-  /// back to the Manual tab. Guests, admins and picks already in the
+  /// back to the Pick for me start. Guests, admins and picks already in the
   /// Watchlist just finish. Closing the box stays in the queue
   Future<void> _finish(PickTitle pick) async {
     final token = _token;

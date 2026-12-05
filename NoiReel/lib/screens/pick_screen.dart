@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../widgets/fade_slide_in.dart';
 import 'pick_questions_screen.dart';
-/// The Pick for me tab (RU-05, RU-07): Manual and Automatic.
+/// The Pick for me tab (RU-05, RU-07).
 ///
-/// Manual asks how you feel, whether to stay with it or regulate it, and
-/// how much time you have, then shows a discovery queue of the 12 titles
+/// Asks how you feel, whether to stay with it or regulate it, and how
+/// much time you have, then shows a discovery queue of the 12 titles
 /// that fit best, one at a time
 class PickScreen extends StatelessWidget {
   /// Creates the Pick for me tab
@@ -16,59 +16,23 @@ class PickScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navText = Theme.of(context).colorScheme.onSecondary;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('NOIREEL'),
-          bottom: TabBar(
-            labelColor: navText,
-            unselectedLabelColor: navText.withValues(alpha: 0.6),
-            indicatorColor: navText,
-            indicatorWeight: 3,
-            labelStyle: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
+    return Scaffold(
+      appBar: AppBar(title: const Text('NOIREEL')),
+      body: _IntroCard(
+        icon: Icons.quiz_outlined,
+        heading: 'Pick for me',
+        text:
+            'Tell us how you feel, whether to stay with it or '
+            'regulate it, and how much time you have. Then see your '
+            '12 best matches one at a time. A skipped title '
+            "doesn't come back.",
+        action: ElevatedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PickQuestionsScreen(api: api),
             ),
-            unselectedLabelStyle: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
-            dividerColor: Colors.transparent,
-            tabs: const [
-              Tab(text: 'Manual'),
-              Tab(text: 'Automatic'),
-            ],
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _IntroCard(
-              icon: Icons.quiz_outlined,
-              heading: 'Pick for me',
-              text:
-                  'Tell us how you feel, whether to stay with it or '
-                  'regulate it, and how much time you have. Then see your '
-                  '12 best matches one at a time. A skipped title '
-                  "doesn't come back.",
-              action: ElevatedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PickQuestionsScreen(api: api),
-                  ),
-                ),
-                child: const Text('Start'),
-              ),
-            ),
-            const _IntroCard(
-              icon: Icons.auto_awesome_outlined,
-              heading: 'Automatic',
-              text:
-                  'Coming soon: NoiReel reads your mood from your voice '
-                  'or a photo and builds the queue for you.',
-            ),
-          ],
+          child: const Text('Start'),
         ),
       ),
     );
