@@ -13,13 +13,13 @@ CMPE-137 SJSU, Fall 2026
 
 ### App
 
-- **Navigation bar:** Letterboxd-style, full width, icons only: Home, Search, Mood, Pick for me (compass) and Profile. The selected tab shows a filled icon in the theme's colors. Each tab keeps its own history, so a details page opens above the bar.
+- **Navigation bar:** The selected tab shows a filled icon in the theme's colors. Each tab keeps its own history, so a details page opens above the bar.
 - **Home:** "Discovery", a grid of random posters. It reshuffles every time you tap Home, and when you pull down.
 - **Mood tab:** one row of posters per mood (Hopeful, Gloomy, Happy, Melancholy, Calm, Excited), ranked by how well each title fits the mood, not by popularity. Tap a mood's name to open its own page: every title for that mood in a shuffled grid that loads more as you scroll.
 - **Mood themes:** the **Theme** button opens "How are you feeling today?" and recolors the whole app to the chosen mood. The choice is saved on the device.
-- **Title details page** (Letterboxd-style): a wide still fading into the page, with round Back and ⋮ buttons over it; the name, original-language name in italics, year, director or creator, and length beside the poster (tap the poster to open it full screen, then pinch or double-tap to zoom); the overview; mood tags; a **Ratings** chart (a bar per half star, the average and the count); then community mood votes, cast and genres. Empty fields are hidden.
+- **Title details page**: a wide still fading into the page, with round Back and 3 dots buttons over it; the name, original-language name in italics, year, director or creator, and length beside the poster (tap the poster to open it full screen, then pinch or double-tap to zoom); the overview; mood tags; a **Ratings** chart (a bar per half star, the average and the count); then community mood votes, cast and genres. Empty fields are hidden.
 - **3 dots sheet** on a title's page (Letterboxd-style): the title and year; **Favorite** (heart) and **Watchlist** (clock), which switch right away; **Review or log** (or **My review and log** once you've logged it); **Add to lists**; and **View poster**. A guest is asked to sign in.
-- **Review or log** ("I Watched"): the date you watched it (optional, today by default), a star rating in half stars, up to 3 **mood votes**, your review, and whether it has spoilers. ✕ asks "Discard changes?" if anything changed; ✓ saves.
+- **Review or log** ("I Watched"): the date you watched it (optional, today by default), a star rating in half stars, up to 3 **mood votes**, your review, and whether it has spoilers. X asks "Discard changes?" if anything changed; ✓ saves.
 - **Your Review**: your photo and name, the title, your stars (and a heart if it's a favorite), the date watched, your moods and your review. Its 3 dots menu edits or deletes it.
 - **Similar mood** (below Genres on a title's page): a poster grid of titles that share the title's main mood, or at least 3 of its mood tags, most alike first.
 - **Reviews** (below Similar mood): **Popular** (everyone's, most liked first) and **You** (your own) tabs, the top 5 with **All reviews** for the rest. Other people's spoiler reviews are hidden behind a warning.
@@ -65,313 +65,191 @@ All routes are in [server/API.md](server/API.md).
 - A diary of past logs, following other users, and a "Friends" reviews tab.
 - Delete account, search filters, and password reset.
 
-## Project layout
+## Project structure
 
 ```
 CMPE137Project/
-├── README.md                           setup for the whole project
-├── .gitignore
-├── .vscode/settings.json
-│
-├── NoiReel/                            Flutter app
-│   ├── .env.example                    template for .env (API_URL, TMDB_API_KEY)
-│   ├── .env                            never committed
-│   ├── .gitignore
-│   ├── .metadata
-│   ├── .vscode/settings.json
-│   ├── analysis_options.yaml           lint rules
-│   ├── pubspec.yaml                    dependencies
-│   ├── pubspec.lock                    exact package versions
+├── NoiReel/                 Flutter app (the frontend)
 │   ├── lib/
-│   │   ├── main.dart                   starts the app, loads .env, the saved theme and the saved login
-│   │   ├── api/
-│   │   │   ├── api_client.dart         every call to the server goes through here
-│   │   │   └── models.dart             Mood, TitleCard, TitleDetails, UserListSummary/Details, Profile, ...
-│   │   ├── auth/
-│   │   │   ├── auth_controller.dart    who is logged in; saves the session on the device
-│   │   │   ├── auth_scope.dart         lets any page find who is logged in (e.g. the details page's ⋮ menu)
-│   │   │   └── validators.dart         email, username and password checks (same rules as the server)
-│   │   ├── screens/
-│   │   │   ├── app_shell.dart          the tabs, each with its own page history, and the nav bar
-│   │   │   ├── home_screen.dart        Home: theme button and the Discovery grid
-│   │   │   ├── mood_screen.dart        Mood tab: one row per mood
-│   │   │   ├── mood_titles_screen.dart one mood's page: shuffled grid, loads more on scroll
-│   │   │   ├── title_details_screen.dart  details page: backdrop, header, poster zoom, Ratings, 3 dots sheet
-│   │   │   ├── review_log_screen.dart  Review or log ("I Watched"): date, stars, moods, review, spoilers
-│   │   │   ├── my_review_screen.dart   Your Review (a log without a review text), with Edit and Delete
-│   │   │   ├── review_screen.dart      a review's page: likes and all its comments, + to add one
-│   │   │   ├── add_comment_screen.dart Add Comment
-│   │   │   ├── all_reviews_screen.dart every review of a title, most liked first
-│   │   │   ├── similar_titles_screen.dart  Similar mood grid
-│   │   │   ├── search_screen.dart      Search tab; also "pick a title" mode for lists and GOAT
-│   │   │   ├── profile_screen.dart     Profile tab: the 4 tabs, profile view, Greatest Of All Time
-│   │   │   ├── profile_settings_screen.dart  Profile Settings: photo, name, email, bio, pronoun, Sign out
-│   │   │   ├── lists_screen.dart       Profile's List, Favorite and Watchlist tabs, and the + button's flow
-│   │   │   ├── new_list_screen.dart    New List and Edit List (hold-to-drag reordering)
-│   │   │   ├── list_detail_screen.dart one list's page, with the … menu (Edit, Delete)
-│   │   │   ├── login_screen.dart       Log in form
-│   │   │   ├── register_screen.dart    Create account form
-│   │   │   ├── pick_screen.dart        Pick for me tab
-│   │   │   ├── pick_questions_screen.dart  Pick for me's three questions
-│   │   │   └── discovery_queue_screen.dart the 12-title discovery queue
-│   │   ├── theme/
-│   │   │   ├── noireel_theme.dart      all theme colors, and how they become a Flutter theme
-│   │   │   └── theme_controller.dart   current theme; saves it on the device
-│   │   └── widgets/
-│   │       ├── nav_bar.dart            the bottom bar and its tabs and icons
-│   │       ├── mood_row.dart           one mood row, loads its own titles
-│   │       ├── poster_card.dart        poster, title and year; PosterImage is shared with other pages
-│   │       ├── theme_picker.dart       "How are you feeling today?" box with the theme tiles
-│   │       ├── fade_slide_in.dart      the fade + slide-up animation used on every page
-│   │       ├── form_parts.dart         password field, form error box, submit button
-│   │       ├── dialogs.dart            "Discard changes?", "Delete the list?", the guest sign-in popup,
-│   │       │                           and the Back / Cancel app bar buttons
-│   │       ├── leave_guard.dart        lets an editor ask "Discard changes?" when a nav bar tab is tapped
-│   │       ├── profile_avatar.dart     round profile photo with the default silhouette
-│   │       ├── star_rating.dart        five stars in half steps, read-only or tap/drag to rate
-│   │       ├── review_card.dart        one review in a list (spoilers hidden)
-│   │       ├── mood_chip.dart          a mood as a chip in that mood's theme colors
-│   │       ├── dates.dart              "Nov 8, 2026" style dates
-│   │       ├── action_colors.dart      Favorite orange, Watchlist blue
-│   │       └── library_events.dart     tells Profile's tabs to reload after a change elsewhere
-│   ├── test/
-│   │   ├── widget_test.dart            theme tests
-│   │   ├── title_details_test.dart     details JSON and runtime format tests
-│   │   ├── nav_bar_test.dart           nav bar icons, colors and tab switching
-│   │   ├── theme_picker_test.dart      theme picker and animation tests
-│   │   ├── auth_test.dart              log in, create account, sessions and form checks
-│   │   ├── search_test.dart            search results, paging, no results, errors
-│   │   ├── mood_titles_test.dart       one mood's page: grid, paging, Back
-│   │   ├── list_test.dart              making, editing, reordering and deleting lists
-│   │   ├── profile_test.dart           profile view, Greatest Of All Time, Profile Settings
-│   │   └── details_page_test.dart      details page, 3 dots sheet, Review or log, Your Review
-│   ├── android/app/src/debug/AndroidManifest.xml
-│   │                                   lets the emulator use http:// in debug builds
-│   ├── ios/Runner/Info.plist           includes the photo library permission text (iOS only)
-│   └── android/ ios/ linux/ macos/ web/ windows/
-│                                       platform files generated by Flutter (don't edit)
+│   │   ├── main.dart        app entry point
+│   │   ├── api/             HTTP client and data models
+│   │   ├── auth/            log in, sessions, form checks
+│   │   ├── screens/         one file per page (Home, Mood, Pick for me, Search, Profile, ...)
+│   │   ├── services/        on-device mood detection from a photo (TensorFlow Lite)
+│   │   ├── theme/           the 7 mood themes
+│   │   └── widgets/         shared pieces (nav bar, poster card, star rating, ...)
+│   ├── assets/models/       the two mood models (.tflite)
+│   ├── test/                widget and unit tests
+│   └── .env.example         template for NoiReel/.env
 │
-└── server/                             Dart Frog backend
-    ├── README.md                       server setup
-    ├── API.md                          every route and its JSON (the app follows this)
-    ├── .env.example                    template for .env (DB_*, TMDB_API_KEY)
-    ├── .env                            never committed
-    ├── .gitignore
-    ├── .vscode/extensions.json
-    ├── analysis_options.yaml
-    ├── pubspec.yaml
-    ├── bin/
-    │   ├── README_SQL.md               database setup, TMDB import, and update scripts
-    │   └── import_tmdb.dart            imports movies, TV shows and their starting moods
-    ├── db/
-    │   ├── README.md
-    │   ├── schema.sql                  all tables, views and the vote procedure
-    │   ├── seed_moods.sql              the 6 moods and genre-to-mood mappings
-    │   ├── update_vote_rule.sql        switches an older database to the vote-count rules
-    │   ├── update_profile.sql          adds pronoun + Greatest Of All Time to an existing database
-    │   ├── update_details.sql          adds backdrop + original name to an existing database
-    │   ├── update_reviews.sql          adds Favorites (list kinds) to an existing database
-    │   └── update_comments.sql         adds review likes, comments and comment likes
-    ├── lib/
-    │   ├── db.dart                     MySQL connection pool
-    │   ├── auth/
-    │   │   ├── auth_service.dart       register, login, logout, sessions
-    │   │   ├── current_user.dart       the logged-in user from the Bearer token
-    │   │   ├── http_helpers.dart       JSON body and Bearer token helpers
-    │   │   └── validators.dart         email, username and password rules
-    │   ├── browse/
-    │   │   └── paging.dart             ?page= and ?limit=, 400 and 404 responses
-    │   ├── dao/                        all SQL lives here
-    │   │   ├── collection_dao.dart     Favorites and Watchlist
-    │   │   ├── entry_dao.dart          reviews and logs: date, rating, review, mood votes
-    │   │   ├── list_dao.dart           your lists: create, edit, reorder, delete
-    │   │   ├── mood_dao.dart
-    │   │   ├── profile_dao.dart        profile fields, Greatest Of All Time, avatar
-    │   │   ├── review_dao.dart         reviews, likes, comments, and similar titles
-    │   │   ├── session_dao.dart
-    │   │   ├── title_dao.dart          includes Discovery and mood-page shuffles
-    │   │   ├── user_dao.dart
-    │   │   └── vote_dao.dart           mood votes and the 3-per-title limit
-    │   ├── entries/
-    │   │   ├── entry_request.dart      checks review and log bodies
-    │   │   └── title_status.dart       Favorite/Watchlist/review status for the 3 dots sheet
-    │   ├── lists/
-    │   │   ├── collection_route.dart   shared by /me/favorites and /me/watchlist
-    │   │   └── list_request.dart       checks list request bodies
-    │   ├── models/
-    │   │   ├── mood.dart               Mood, TitleMood, TitleMoods
-    │   │   ├── profile.dart
-    │   │   ├── review.dart             Review, ReviewComment, Author
-    │   │   ├── title.dart
-    │   │   ├── title_entry.dart        one user's review and log of a title
-    │   │   ├── user.dart
-    │   │   └── user_list.dart          UserListSummary, UserListDetails
-    │   ├── profile/
-    │   │   ├── profile_request.dart    checks Profile Settings and GOAT bodies
-    │   │   └── avatar_files.dart       saves and deletes photos in public/avatars/
-    │   └── votes/
-    │       └── vote_response.dart      reply after a vote: your votes and the updated tags
-    ├── public/
-    │   └── avatars/                    uploaded profile photos (git-ignored; the folder is kept)
-    ├── routes/                         each file is one URL
-    │   ├── _middleware.dart            CORS, so the app in Chrome can call the server
-    │   ├── index.dart                  GET /
-    │   ├── health.dart                 GET /health
-    │   ├── auth/
-    │   │   ├── _middleware.dart
-    │   │   ├── register.dart           POST /auth/register
-    │   │   ├── login.dart              POST /auth/login
-    │   │   ├── logout.dart             POST /auth/logout
-    │   │   └── session.dart            GET /auth/session
-    │   ├── discover/
-    │   │   ├── _middleware.dart
-    │   │   └── index.dart              GET /discover (random posters for Home)
-    │   ├── me/                         the logged-in user's own things
-    │   │   ├── _middleware.dart
-    │   │   ├── favorites.dart          GET, PUT /me/favorites
-    │   │   ├── watchlist.dart          GET, PUT /me/watchlist
-    │   │   ├── titles/[id]/
-    │   │   │   ├── index.dart          GET /me/titles/:id (status for the 3 dots sheet)
-    │   │   │   ├── entry.dart          PUT, DELETE /me/titles/:id/entry
-    │   │   │   ├── favorite.dart       PUT, DELETE /me/titles/:id/favorite
-    │   │   │   └── watchlist.dart      PUT, DELETE /me/titles/:id/watchlist
-    │   │   ├── lists/
-    │   │   │   ├── index.dart          GET, POST /me/lists
-    │   │   │   └── [id].dart           GET, PUT, DELETE /me/lists/:id
-    │   │   └── profile/
-    │   │       ├── index.dart          GET, PUT /me/profile
-    │   │       ├── goat.dart           PUT /me/profile/goat
-    │   │       └── avatar.dart         POST, DELETE /me/profile/avatar
-    │   ├── moods/
-    │   │   ├── _middleware.dart
-    │   │   ├── index.dart              GET /moods
-    │   │   └── [id]/titles.dart        GET /moods/:id/titles
-    │   ├── reviews/
-    │   │   ├── _middleware.dart
-    │   │   └── [id]/
-    │   │       ├── index.dart          GET /reviews/:id (with its comments)
-    │   │       ├── like.dart           PUT, DELETE /reviews/:id/like
-    │   │       └── comments.dart       POST /reviews/:id/comments
-    │   ├── comments/
-    │   │   ├── _middleware.dart
-    │   │   └── [id]/
-    │   │       ├── index.dart          DELETE /comments/:id
-    │   │       └── like.dart           PUT, DELETE /comments/:id/like
-    │   ├── titles/
-    │   │   ├── _middleware.dart
-    │   │   └── [id]/
-    │   │       ├── index.dart          GET /titles/:id
-    │   │       ├── similar.dart        GET /titles/:id/similar
-    │   │       ├── reviews.dart        GET /titles/:id/reviews
-    │   │       └── votes/
-    │   │           ├── index.dart      GET /titles/:id/votes
-    │   │           └── [moodId].dart   PUT and DELETE /titles/:id/votes/:moodId
-    │   └── search/
-    │       ├── _middleware.dart
-    │       └── index.dart              GET /search?q=
-    └── test/
-        ├── browse/paging_test.dart
-        └── routes/
-            ├── index_test.dart
-            └── validators_test.dart
+└── server/                  Dart Frog backend + MySQL
+    ├── routes/              one file per API route (see server/API.md)
+    ├── lib/                 DAOs (database access), models, auth and request checks
+    ├── db/                  schema.sql (tables) and seed_moods.sql (moods)
+    ├── bin/import_tmdb.dart fills the database with movies and TV shows from TMDB
+    ├── test/                server tests
+    └── .env.example         template for server/.env
 ```
 
-There are **two separate `.env` files**: one in `NoiReel/` for the Flutter app, one in `server/` for the backend. They hold different things.
+There are **two `.env` files**: `server/.env` (database password and TMDB key) and `NoiReel/.env` (only the server's address). Neither is in the repo.
 
-## 1. Set up the server first
+## How to run the project
 
-Follow [server/README.md](server/README.md), then [server/bin/README_SQL.md](server/bin/README_SQL.md) to create the database and fill it. In short:
+Do these steps in order. The first setup takes about 30 minutes, most of it downloading titles. Commands are for Windows (PowerShell); macOS/Linux differences are noted.
 
-1. Run `db/schema.sql` in Workbench to create the tables. **This wipes all data**, so only do it for a fresh database.
-2. Import titles from TMDB, from `server/`:
+### What you need
+
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel): Includes Dart. Run `flutter doctor` to check the install. 
+- [MySQL Server 8 + MySQL Workbench](https://dev.mysql.com/downloads/installer/): Keep port **3306** and write down the **root password** you choose. 
+- [Android Studio](https://developer.android.com/studio) with the Flutter plugin: For the Android emulator. Chrome works too, without voice/photo mood (see step 7). 
+- A TMDB API key: Free: create an account at [themoviedb.org](https://www.themoviedb.org/), then **Settings -> API**. Either the API Key or the Read Access Token works. ***(Or check Canvas's submitted documents for Thai's API key)***
+
+### Step 1: Get the code
+
+```
+git clone https://github.com/thaiHnguyen/CMPE137Project.git
+cd CMPE137Project
+```
+
+### Step 2: Create the database
+
+1. Open MySQL Workbench and connect to your local instance with your root password.
+2. Run:
+   ```sql
+   CREATE DATABASE noireel;
    ```
-   dart run bin/import_tmdb.dart --pages <number> (20 is ideal)
-   ```
-3. Run `db/seed_moods.sql` in Workbench **once** to add the moods.
+3. Refresh the **Schemas** panel, then **double-click `noireel`** so it's bold (the default database). Skipping this gives "No database selected".
+4. **File  Open SQL Script ->** `server/db/schema.sql`, then click the lightning bolt to run it. Refresh: `noireel` now has its tables.
 
-You're done when http://localhost:8080/health shows:
+### Step 3: Set up the server
+
+1. Install the Dart Frog CLI (once per computer):
+   ```
+   dart pub global activate dart_frog_cli
+   ```
+   If `dart_frog` isn't found afterward, add `%LOCALAPPDATA%\Pub\Cache\bin` (macOS/Linux: `~/.pub-cache/bin`) to your PATH and open a new terminal.
+2. Install the server's packages:
+   ```
+   cd server
+   dart pub get
+   ```
+3. Create `server/.env` from the template:
+   ```
+   copy .env.example .env     # macOS/Linux: cp .env.example .env
+   ```
+   and fill it in (one `KEY=value` per line, no spaces around `=`, no quotes):
+   ```
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_NAME=noireel
+   DB_USER=root
+   DB_PASSWORD=your_mysql_root_password
+   TMDB_API_KEY=your_tmdb_key
+   ```
+
+### Step 4: Fill the database
+
+Still in `server/`:
+
+1. Import movies and TV shows from TMDB:
+   ```
+   dart run bin/import_tmdb.dart --pages <number_of_pages>
+   ```
+   `--pages 1` takes a few minutes and is enough to try the app. Leave the flag off for the full catalog (about 15 minutes). It's safe to run again later; it never duplicates titles.
+2. In Workbench, open and run `server/db/seed_moods.sql` (**once**, after the first import). It adds the 6 moods and gives every title its starting moods.
+
+### Step 5: Start the server
+
+Open a terminal, from `root`
+
+```
+cd server
+dart_frog dev
+```
+
+Leave this terminal open. Check http://localhost:8080/health in a browser. You should see:
 
 ```json
 {"status":"ok","db":"connected"}
 ```
 
-**More titles:** run the importer again with more pages, for example `--pages 5`. It adds new titles without duplicates, keeps votes and accounts, and refreshes the moods by itself. You don't need `seed_moods.sql` again unless you wiped the database or changed the moods.
+### Step 6: Set up the app
 
-## 2. Set up the Flutter app
-
-### Install dependencies
-
-From the `NoiReel/` folder (the one with the Flutter `pubspec.yaml`):
+In new terminal, from the repo root:
 
 ```
+cd NoiReel
 flutter pub get
+copy .env.example .env     # macOS/Linux: cp .env.example .env
 ```
 
-"N packages have newer versions incompatible with dependency constraints" is only a notice. You can ignore it.
-
-Run `flutter pub get` again whenever `pubspec.yaml` changes (for example after `image_picker` was added for profile photos), then stop and re-run the app: hot reload and hot restart don't load new native code. To add a package yourself, use `flutter pub add <name>`; it updates `pubspec.yaml` and downloads it.
-
-> **Windows, once per computer:** turn on Developer Mode, or the app won't build ("Building with plugins requires symlink support"). Run `start ms-settings:developers` and switch **Developer Mode** on.
-
-### Create `NoiReel/.env`
+Set `NoiReel/.env` to the address the app uses to reach the server:
 
 ```
-copy .env.example .env      # Windows cmd / PowerShell
-cp .env.example .env        # Git Bash / macOS / Linux
+API_URL=http://10.0.2.2:8080
 ```
 
-Then fill it in:
+- **Android emulator:** `http://10.0.2.2:8080` (the emulator's name for your computer).
+- **Chrome or desktop:** `http://localhost:8080`.
 
-```
-API_URL=http://localhost:8080
-TMDB_API_KEY=ask_thai
-```
+This file is bundled into the app, so never put passwords in it.
 
-- `API_URL`: where the Flutter app finds the server. Use `http://localhost:8080` for Chrome/Windows. Use `http://10.0.2.2:8080` for the Android emulator, unless you use `adb reverse` (see below).
-- `TMDB_API_KEY`: ask Thai on Discord.
-- Format: one `KEY=value` per line, no spaces around `=`, no quotes.
+### Step 7: Run the app
 
-> **This file gets bundled into the app and anyone can read it.** Never put database passwords or other secrets here. Those go in `server/.env` only.
+**Android emulator (recommended, all features work):**
 
-> **Before typing any real values, make sure git ignores `.env`:**
->
-> ```
-> git check-ignore .env
-> ```
->
-> If it prints `.env`, you're safe. If it prints nothing, **stop** and tell Thai.
-
-## 3. Run the app
-
-### In Chrome
-
-1. From `server/`:
+1. In Android Studio, **File -> Open ->** the `NoiReel` folder (not the whole repo).
+2. **Device Manager -> + -> Create Virtual Device**, pick a phone such as the Pixel 7 Pro, download the recommended system image, then **Finish** and press **Run** on it.
+3. With the emulator running, from `NoiReel/`:
    ```
-   dart_frog dev
+   flutter run
    ```
-2. In another terminal, from `NoiReel/`:
-   ```
-   flutter run -d chrome
-   ```
+   (or pick the emulator in the device dropdown and click **Run**). The first build takes several minutes.
 
-To see it at phone size, press **F12** in Chrome, then **Ctrl+Shift+M**, pick a phone, and refresh.
+**Chrome (quicker to start):** set `API_URL=http://localhost:8080`, then `flutter run -d chrome`. Voice and photo mood detection on the Mood tab only work on Android.
 
-Use a full restart (stop and run again) after changing `.env`; hot reload won't pick it up.
+After changing `.env`, stop the app and run it again; hot reload doesn't pick it up.
 
-### On the Android emulator (Android Studio)
+### Step 8: Try it
 
-First time only:
+1. **Profile -> Create account**, then log in.
+2. **Home:** random posters; pull down to reshuffle. **Theme** recolors the app to a mood.
+3. **Mood:** a row per mood; tap the mic or camera to detect your mood.
+4. **Pick for me:** answer the three questions, then go through your 12 picks.
+5. Open any title: rate it and vote moods with **⋮ -> Review or log**, add it to a list, or read reviews.
 
-1. Install the **Flutter** plugin: **File -> Settings ->Plugins -> Marketplace**, search "Flutter", then install it and restart.
-2. Open the `NoiReel` folder, not the whole repo: **File -> Open -> CMPE137Project\NoiReel**. If asked, the Flutter SDK is at `C:\FlutterSDK\flutter`.
-3. In **Device Manager**, click **+ -> Create Virtual Device**, pick a phone such as the Pixel 7 Pro, download the recommended system image, and click **Finish**.
+### Run the tests
 
-Every time:
+```
+cd NoiReel
+flutter test
 
-1. Start the server: open the terminal with **Alt+F12**, then run `cd ..\server` and `dart_frog dev`.
-2. Start the emulator with **Device Manager -> Run**.
-3. Point the app at the server, using either option:
-   - set `API_URL=http://10.0.2.2:8080` in `.env`, or
-   - keep `http://localhost:8080` and run `adb reverse tcp:8080 tcp:8080` after the emulator starts.
-4. Pick the emulator in the device dropdown at the top and click **Run**. The first build takes several minutes; later ones take seconds.
-5. Use **Hot Reload** (Ctrl+\\) after code changes.
+cd ../server
+dart test
+```
+
+### Build the app
+
+From `NoiReel/`:
+
+```
+flutter build apk --release    # Android: build/app/outputs/flutter-apk/app-release.apk
+flutter build web              # Web: build/web/
+```
+
+The build uses the `API_URL` in `NoiReel/.env` at build time, so set it first. To install the APK on a running emulator: `flutter install`.
+
+## Troubleshooting
+
+- **/health shows an error:** MySQL isn't running, `DB_PASSWORD` is wrong, the `noireel` database doesn't exist, or `dart_frog dev` was started outside `server/`.
+- **"No database selected" in Workbench:** double-click `noireel` in the Schemas panel, then run the script again.
+- **Workbench "Error Code: 1175 ... safe update mode":** add `SET SQL_SAFE_UPDATES = 0;` at the top of the script (`seed_moods.sql` already has it).
+- **"TMDB_API_KEY is missing":** the key isn't in `server/.env`.
+- **App says "Can't reach the server":** the server isn't running, or `API_URL` is wrong for your device (emulator: `10.0.2.2`, Chrome: `localhost`). Instead of `10.0.2.2`, you can also keep `localhost` and run `adb reverse tcp:8080 tcp:8080`.
+- **"Unable to load asset: .env":** `NoiReel/.env` is missing; do step 6.
+- **"Building with plugins requires symlink support":** turn on Windows Developer Mode (see "What you need").
+- **Mood rows are empty or say "No moods yet":** run `server/db/seed_moods.sql`.
+- **Search can't find a movie:** only imported titles are searchable. Run the importer again without `--pages`.
+- **Emulator stuck on "Starting up":** the first boot can take 5 minutes. If it's still stuck, use **⋮ → Cold Boot Now**, and check **Windows Hypervisor Platform** is on in Windows Features.
+- **Server freezes under heavy load:** a known bug in the `mysql_client` package. Restart `dart_frog dev`.
