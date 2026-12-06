@@ -13,55 +13,23 @@ CMPE-137 SJSU, Fall 2026
 
 ### App
 
-- **Navigation bar:** Home, Search, Mood, Pick for me (compass) and Profile. The selected tab shows a filled icon in the theme's colors. Each tab keeps its own history, so a details page opens above the bar.
-- **Home:** "Discovery", a grid of random posters. It reshuffles every time you tap Home, and when you pull down.
-- **Mood tab:** one row of posters per mood (Hopeful, Gloomy, Happy, Melancholy, Calm, Excited), ranked by how well each title fits the mood, not by popularity. Tap a mood's name to open its own page: every title for that mood in a shuffled grid that loads more as you scroll.
-- **Mood themes:** the **Theme** button opens "How are you feeling today?" and recolors the whole app to the chosen mood. The choice is saved on the device.
-- **Title details page**: movie/show's detail information. 
-   + Tap the poster to open it full screen, then pinch or double-tap to zoom the overview
-   + Mood tags with community mood votes, cast and genres.
-   + Ratings chart (a bar per half star, the average and the count) 
-- **3 dots sheet** on a title's page: the title and year; **Favorite** (heart) and **Watchlist** (clock), which switch right away; **Review or log** (or **My review and log** once you've logged it); **Add to lists**; and **View poster**. A guest is asked to sign in.
-- **Review or log** : the date you watched it (optional, today by default), a star rating in half stars, up to 3 **mood votes**, your review, and whether it has spoilers. x asks "Discard changes?" if anything changed; tick mark to save.
-- **Your Review**: your photo and name, the title, your stars (and a heart if it's a favorite), the date watched, your moods and your review. Its 3 dots menu edits or deletes it.
-- **Similar mood** (below Genres on a title's page): a poster grid of titles that share the title's main mood, or at least 3 of its mood tags, most alike first.
-- **Reviews**: **Popular** (everyone's, most liked first) and **You** (your own) tabs, the top 5 with **All reviews** for the rest. Other people's spoiler reviews are hidden behind a warning.
-- **A review's page**: the author, title, stars, heart and date watched, the review (a spoiler one stays hidden until **Show review**), **Like?** with the like count, then every comment on the same page, each with its own likes. The **+** button opens **Add Comment**. You can delete your own comments; the review's author can edit or delete the review from its 3 dots menu.
-- **Search:**
-  - Find movies and shows by title, director, creator or cast. Results appear as you type, and more load as you scroll.
-  - Each result shows its poster, year and Movie/TV.
-  - When nothing matches, it suggests trying fewer words.
-- **Accounts:**
-  - Log in with a username or email, or create an account, from the Profile tab.
-  - You stay logged in after a restart. Sign out is in Profile Settings.
-  - Errors show clearly: wrong password, the 15-minute lockout, suspended or banned accounts, and taken usernames.
-- **Profile tab:** "Settings" at the top left, your name as the title, and four tabs: **Profile, Favorite, List, Watchlist**. A guest sees Log in and Create account.
-  - **Favorite / Watchlist:** the titles you hearted or saved, in a poster grid. **Edit** works like editing a list (hold to drag, remove, add through search), without a name or description.
-  - **Profile:** photo, name, @username · pronoun, bio, and **Greatest Of All Time**: 5 spots. Tap an empty spot to pick a title through search. Tap a filled one to view, replace or remove it.
-  - **Profile Settings:** Sign out, photo (add, change or remove), name, email, bio and pronoun.
-- **Lists** (the List tab on Profile):
-  - The **+** button above the nav bar makes a new list: name, description, and entries added through search, kept in the order added. A guest is asked to register or sign in first.
-  - Lists show as cards with their first posters. Tap one to see its entries in a poster grid.
-  - The **…** menu on a list edits it (rename, change the description, add or remove entries, or **hold a poster to drag it** to a new spot) or deletes it ("Delete the list?").
-  - Leaving the editor or Profile Settings with unsaved changes, through Back, Cancel, x or the nav bar, asks "Discard changes?" first.
-- **Pick for me:** answer how you feel, whether to stay with it or regulate it, and how much time you have, then go through a discovery queue of your 12 best matches. A skipped title doesn't come back; you can add picks to your Favorites or Watchlist.
-- **Mood from voice or a photo** (Mood tab): say how you feel, take a selfie or pick an image, and NoiReel suggests a mood on the device (TensorFlow Lite; nothing is uploaded).
-- **Animations:** pages, tabs, rows and sections fade in while sliding up. They're skipped if the device has reduced motion turned on.
+- **Home:** a random "Discovery" grid of posters; pull down to reshuffle.
+- **Mood browsing:** a row per mood (Hopeful, Gloomy, Happy, Melancholy, Calm, Excited), ranked by how well each title fits the mood, not by popularity. Each mood has its own page.
+- **Mood themes:** "How are you feeling today?" recolors the whole app to the chosen mood.
+- **Mood from voice or a photo:** say how you feel, take a selfie or pick an image, and NoiReel suggests a mood on the device (TensorFlow Lite; nothing is uploaded).
+- **Pick for me:** answer how you feel, whether to stay with it or regulate it, and how much time you have, then go through your 12 best matches.
+- **Title details:** overview, cast, genres, ratings chart, mood tags with community votes, and titles with a similar mood.
+- **Mood voting:** vote up to 3 moods per title; the mood with the most votes becomes its primary tag.
+- **Reviews and logs:** rate in half stars, log the date watched, write a review (with a spoiler flag), like and comment on reviews.
+- **Search:** by title, director, creator or cast, with results as you type.
+- **Accounts and profile:** register, log in, profile photo, bio, and a "Greatest Of All Time" top 5.
+- **Lists, Favorites and Watchlist:** create and reorder lists by drag and drop; save titles with one tap.
 
 ### Server
 
 All routes are in [server/API.md](server/API.md).
 
-- **Accounts:** register, log in, log out and session checks (`/auth`).
-- **Browsing:** moods, mood rows, random Discovery titles, title details and search (`/moods`, `/discover`, `/titles/:id`, `/search`).
-- **Mood voting:** logged-in users vote up to 3 moods per title (`/titles/:id/votes`). The mood with the most votes becomes the title's primary tag.
-- **Lists:** create, read, edit (including the order of entries) and delete your own lists (`/me/lists`). They're private, and deleting an account deletes them.
-- **Profile:** name, bio, pronoun, email, Greatest Of All Time, and photo uploads (`/me/profile`). Photos are saved in `server/public/avatars/` and served by Dart Frog.
-- **Favorites and Watchlist:** add, remove and reorder (`/me/favorites`, `/me/watchlist`, `/me/titles/:id/favorite|watchlist`).
-- **Reviews and logs:** one per user per title, saved in one go: date, rating, review, spoiler flag and mood votes (`/me/titles/:id/entry`). Ratings keep each title's average and chart up to date.
-- **Pick for me:** `GET /pick` builds the discovery queue by mood, match or regulate, and time.
-- **Similar titles, reviews, likes and comments:** `/titles/:id/similar`, `/titles/:id/reviews`, `/reviews/:id` (with its comments, likes and new comments) and `/comments/:id` (delete, like).
-- **Catalog:** imported from TMDB. Each title's starting moods come from its genres.
+A Dart Frog REST API over MySQL, covering accounts, browsing, search, mood voting, Pick for me, reviews, comments, lists and profiles. The catalog is imported from TMDB, and each title's starting moods come from its genres. All routes are listed in [server/API.md](server/API.md).
 
 ## Project structure
 
